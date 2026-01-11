@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Weather Forecast</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h2>🌤️ Weather Forecast</h2>
+            </div>
+            <div class="nav-menu">
+                <span class="nav-user">Welcome, <strong th:text="${username}"></strong></span>
+                <form th:action="@{/logout}" method="get" style="display: inline;">
+                    <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="search-section">
+            <h1>Weather Forecast</h1>
+            <p class="subtitle">Get accurate weather information for any location</p>
+            
+            <div th:if="${error}" class="alert alert-error">
+                <span th:text="${error}"></span>
+            </div>
+            
+            <div th:if="${success}" class="alert alert-success">
+                <span>Weather data retrieved successfully!</span>
+            </div>
+            
+            <form th:action="@{/weather}" method="post" class="search-form">
+                <div class="search-input-group">
+                    <input type="text" name="city" placeholder="Enter city name (e.g., London, New York)" required>
+                    <button type="submit" class="btn btn-primary">Search</button>
+                </div>
+            </form>
+            
+            <div class="location-hint">
+                <p>Or <a href="#" id="getLocationBtn">use your current location</a></p>
+            </div>
+        </div>
+
+        <div th:if="${weather}" class="weather-card">
+            <div class="weather-header">
+                <div class="weather-location">
+                    <h2 th:text="${weather.location}"></h2>
+                    <p th:text="${weather.country}"></p>
+                </div>
+                <div class="weather-icon">
+                    <img th:src="@{'https://openweathermap.org/img/wn/' + ${weather.icon} + '@2x.png'}" 
+                         th:alt="${weather.mainWeather}">
+                </div>
+            </div>
+            
+            <div class="weather-main">
+                <div class="temperature">
+                    <span class="temp-value" th:text="${#numbers.formatDecimal(weather.temperature, 1, 1)} + '°C'"></span>
+                    <span class="temp-feels-like" th:text="'Feels like ' + ${#numbers.formatDecimal(weather.feelsLike, 1, 1)} + '°C'"></span>
+                </div>
+                <div class="weather-description">
+                    <h3 th:text="${weather.description}"></h3>
+                </div>
+            </div>
+            
+            <div class="weather-details">
+                <div class="detail-item">
+                    <div class="detail-label">Min / Max</div>
+                    <div class="detail-value">
+                        <span th:text="${#numbers.formatDecimal(weather.tempMin, 1, 1)} + '°C'"></span> / 
+                        <span th:text="${#numbers.formatDecimal(weather.tempMax, 1, 1)} + '°C'"></span>
+                    </div>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-label">Humidity</div>
+                    <div class="detail-value" th:text="${weather.humidity} + '%'"></div>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-label">Pressure</div>
+                    <div class="detail-value" th:text="${#numbers.formatDecimal(weather.pressure, 0, 0)} + ' hPa'"></div>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-label">Wind Speed</div>
+                    <div class="detail-value" th:text="${#numbers.formatDecimal(weather.windSpeed, 1, 1)} + ' m/s'"></div>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-label">Visibility</div>
+                    <div class="detail-value" th:text="${weather.visibility} + ' km'"></div>
+                </div>
+                
+                <div class="detail-item" th:if="${weather.sunrise}">
+                    <div class="detail-label">Sunrise</div>
+                    <div class="detail-value" th:text="${#temporals.format(weather.sunrise, 'HH:mm')}"></div>
+                </div>
+                
+                <div class="detail-item" th:if="${weather.sunset}">
+                    <div class="detail-label">Sunset</div>
+                    <div class="detail-value" th:text="${#temporals.format(weather.sunset, 'HH:mm')}"></div>
+                </div>
+            </div>
+            
+            <div class="weather-footer">
+                <p class="timestamp" th:text="'Last updated: ' + ${#temporals.format(weather.timestamp, 'yyyy-MM-dd HH:mm:ss')}"></p>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/script.js}"></script>
+</body>
+</html>
