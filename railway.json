@@ -5,7 +5,7 @@
   },
   "deploy": {
     "startCommand": "java -jar target/weather-forecast-app-1.0.0.jar",
-    "healthcheckPath": "/login",
+    "healthcheckPath": "/health",
     "healthcheckTimeout": 100,
     "restartPolicyType": "ON_FAILURE",
     "restartPolicyMaxRetries": 10
